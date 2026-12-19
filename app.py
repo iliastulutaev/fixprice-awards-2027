@@ -136,7 +136,11 @@ def handle(env,start):
                 c.execute("UPDATE nominations SET status='closed' WHERE status='open'");active(c,0)
             else:
                 require(1<=n<=5,'Номинация не найдена');r=c.execute('SELECT status FROM nominations WHERE id=?',(n,)).fetchone();status=r[0]
-                if action in ('select','open'):
+                if action=='rename':
+                    title=d.get('title')
+                    require(isinstance(title,str) and 0<len(title.strip())<=120,'Введите название до 120 символов')
+                    c.execute('UPDATE nominations SET title=? WHERE id=?',(title.strip(),n))
+                elif action in ('select','open'):
                     if action=='open':require(len(candidate_rows(c,n))>=2,'Добавьте минимум двух номинантов')
                     c.execute("UPDATE nominations SET status='closed' WHERE status='open' AND id!=?",(n,));active(c,n)
                     if action=='open':c.execute("UPDATE nominations SET status='open' WHERE id=?",(n,))
